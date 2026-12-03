@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: whogotnext-postgres
+
+    environment:
+      POSTGRES_DB: whogotnext
+      POSTGRES_USER: wgn_user
+      POSTGRES_PASSWORD: wgn_dev_password
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - whogotnext_data:/var/lib/postgresql/data
+
+volumes:
+  whogotnext_data:
