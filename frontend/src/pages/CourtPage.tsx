@@ -7,6 +7,7 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom'
+import Brand, { AppFooter, BasketballMark } from '../components/Brand'
 
 
 // ========================================
@@ -1103,7 +1104,7 @@ function CourtPage() {
 
 
     section?.scrollIntoView({
-      behavior: 'smooth',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start',
     })
   }
@@ -1121,6 +1122,8 @@ function CourtPage() {
 
       <button
         className="team-name-button"
+        aria-expanded={selectedTeamDetails?.id === team.id}
+        aria-label={`View ${team.name} roster`}
 
         onClick={() =>
           void loadTeamDetails(team)
@@ -1346,16 +1349,9 @@ function CourtPage() {
 
     return (
 
-      <main className="app">
-
-        <section className="court-page">
-
-          <p>
-            Loading court...
-          </p>
-
-        </section>
-
+      <main className="app loading-page" role="status">
+        <BasketballMark className="loading-ball" />
+        <p>Getting the court ready…</p>
       </main>
     )
   }
@@ -1384,7 +1380,7 @@ function CourtPage() {
           </button>
 
 
-          <p className="message">
+          <p className="message message-error" role="alert">
 
             {
               error ||
@@ -1406,9 +1402,12 @@ function CourtPage() {
 
   return (
 
-    <main className="app">
-
-      <section className="court-page">
+    <div className="app dashboard">
+      <header className="site-header">
+        <Brand />
+        <span className="header-location"><span className="location-pin" aria-hidden="true" />SDSU ARC</span>
+      </header>
+      <main className="court-page" id="main-content">
 
 
         <button
@@ -1431,6 +1430,12 @@ function CourtPage() {
           <h1 className="court-page-title">
             {court.name}
           </h1>
+          <p className="arc-map-subtitle">{court.location}</p>
+          <div className="court-overview">
+            <span><strong>{currentlyPlaying.length}</strong> teams playing</span>
+            <span><strong>{queuedTeams.length}</strong> in the queue</span>
+            <span><strong>{incompleteTeams.length}</strong> looking for players</span>
+          </div>
 
         </div>
 
@@ -1695,6 +1700,8 @@ function CourtPage() {
 
             <button
               className="primary-action-button"
+              aria-expanded={showCreateTeam}
+              aria-controls="create-team-form"
 
               onClick={() => {
 
@@ -1724,6 +1731,7 @@ function CourtPage() {
 
             <form
               className="create-team-form"
+              id="create-team-form"
               onSubmit={handleCreateTeam}
             >
 
@@ -2289,9 +2297,9 @@ function CourtPage() {
         </section>
 
 
-      </section>
-
-    </main>
+      </main>
+      <AppFooter />
+    </div>
   )
 }
 

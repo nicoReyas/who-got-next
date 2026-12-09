@@ -1,186 +1,66 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import type { KeyboardEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import Brand, { AppFooter, BasketballMark } from '../components/Brand'
 
-type Court = {
-  id: string
-  name: string
-  location: string
-  slug: string
-}
-
-type User = {
-  id: string
-  username: string
-  displayName: string
-  email: string
-}
-
-type HomePageProps = {
-  user: User
-  onLogout: () => Promise<void>
-}
-
+type Court = { id: string; name: string; location: string; slug: string }
+type User = { id: string; username: string; displayName: string; email: string }
+type HomePageProps = { user: User; onLogout: () => Promise<void> }
 type BasketballCourtProps = {
   court?: Court
   x: number
   y: number
-  width: number
-  height: number
   onOpen: (court: Court) => void
 }
 
-function BasketballCourt({
-  court,
-  x,
-  y,
-  width,
-  height,
-  onOpen,
-}: BasketballCourtProps) {
+function BasketballCourt({ court, x, y, onOpen }: BasketballCourtProps) {
+  const width = 300
+  const height = 160
   const centerX = x + width / 2
   const centerY = y + height / 2
-  const freeThrowRadius = height * 0.12
-
   function openCourt() {
-    if (court) {
-      onOpen(court)
-    }
+    if (court) onOpen(court)
   }
-
-  function handleKeyDown(
-    event: React.KeyboardEvent<SVGGElement>
-  ) {
-    if (
-      event.key === 'Enter' ||
-      event.key === ' '
-    ) {
+  function handleKeyDown(event: KeyboardEvent<SVGGElement>) {
+    if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       openCourt()
     }
   }
-
   return (
     <g
-      className={
-        court
-          ? 'floorplan-court'
-          : 'floorplan-court floorplan-court-missing'
-      }
-      role={court ? 'button' : undefined}
+      className={`floorplan-court${court ? '' : ' floorplan-court-missing'}`}
+      role={court ? 'link' : undefined}
       tabIndex={court ? 0 : undefined}
-      aria-label={
-        court
-          ? `Open ${court.name}`
-          : undefined
-      }
+      aria-label={court ? `Open ${court.name}` : undefined}
       onClick={openCourt}
       onKeyDown={handleKeyDown}
     >
-      {/* Court floor */}
-      <rect
-        x={x}
-        y={y}
-        width={width}
-        height={height}
-        className="court-floor"
-      />
-
-      {/* Outer boundary */}
-      <rect
-        x={x}
-        y={y}
-        width={width}
-        height={height}
-        className="court-line"
-      />
-
-      {/* Half-court line */}
-      <line
-        x1={centerX}
-        y1={y}
-        x2={centerX}
-        y2={y + height}
+      <rect x={x} y={y} width={width} height={height} className="court-floor" />
+      <rect x={x} y={y} width={width} height={height} className="court-line" />
+      <path
+        d={`M${centerX} ${y}v${height}M${x} ${centerY - 32}h52v64h-52M${x + width} ${centerY - 32}h-52v64h52`}
         className="court-marking"
       />
-
-      {/* Center circle */}
-      <circle
-        cx={centerX}
-        cy={centerY}
-        r={freeThrowRadius}
+      <circle cx={centerX} cy={centerY} r="22" className="court-marking" />
+      <path
+        d={`M${x + 52} ${centerY - 24}a24 24 0 0 1 0 48M${x + width - 52} ${centerY - 24}a24 24 0 0 0 0 48M${x + 14} ${y + 14}h20a70 70 0 0 1 0 132h-20M${x + width - 14} ${y + 14}h-20a70 70 0 0 0 0 132h20`}
         className="court-marking"
       />
-
-      
-
-      {/* LEFT BACKBOARD */}
-      <line
-        x1={x + 18}
-        y1={centerY - 17}
-        x2={x + 18}
-        y2={centerY + 17}
+      <path
+        d={`M${x + 18} ${centerY - 14}v28M${x + width - 18} ${centerY - 14}v28`}
         className="backboard"
       />
-
-      {/* LEFT HOOP */}
-      <circle
-        cx={x + 27}
-        cy={centerY}
-        r="5"
-        className="hoop"
-      />
-
-      {/* RIGHT BACKBOARD */}
-      <line
-        x1={x + width - 18}
-        y1={centerY - 17}
-        x2={x + width - 18}
-        y2={centerY + 17}
-        className="backboard"
-      />
-
-      {/* RIGHT HOOP */}
-      <circle
-        cx={x + width - 27}
-        cy={centerY}
-        r="5"
-        className="hoop"
-      />
-
-      {/* LEFT THREE-POINT AREA */}
-      <path
-        d={`
-          M ${x + 14} ${y + 20}
-          L ${x + 34} ${y + 20}
-          A 78 78 0 0 1
-          ${x + 34} ${y + height - 20}
-          L ${x + 14} ${y + height - 20}
-        `}
-        className="court-marking"
-      />
-
-      {/* RIGHT THREE-POINT AREA */}
-      <path
-        d={`
-          M ${x + width - 14} ${y + 20}
-          L ${x + width - 34} ${y + 20}
-          A 78 78 0 0 0
-          ${x + width - 34} ${y + height - 20}
-          L ${x + width - 14} ${y + height - 20}
-        `}
-        className="court-marking"
-      />
-
-      {/* Court label */}
+      <circle cx={x + 26} cy={centerY} r="5" className="hoop" />
+      <circle cx={x + width - 26} cy={centerY} r="5" className="hoop" />
       <rect
         x={centerX - 48}
         y={centerY - 24}
         width="96"
         height="48"
-        rx="10"
+        rx="7"
         className="court-label-background"
       />
-
       <text
         x={centerX}
         y={centerY - 3}
@@ -189,423 +69,283 @@ function BasketballCourt({
       >
         {court?.name ?? 'Court'}
       </text>
-
       <text
         x={centerX}
         y={centerY + 14}
         textAnchor="middle"
         className="court-status-text"
       >
-        OPEN
+        {court ? 'VIEW COURT' : 'UNAVAILABLE'}
       </text>
     </g>
   )
 }
 
-function HomePage({user, onLogout,}: HomePageProps) {
-  const [pointerPosition, setPointerPosition] = useState({ x: 0, y: 0 })
-  const [courts, setCourts] =
-    useState<Court[]>([])
-
-  const [loading, setLoading] =
-    useState(true)
-
-  const [error, setError] =
-    useState('')
-
+function HomePage({ user, onLogout }: HomePageProps) {
+  const [courts, setCourts] = useState<Court[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [retry, setRetry] = useState(0)
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
   const navigate = useNavigate()
 
   useEffect(() => {
-    void loadCourts()
-  }, [])
-
-
-  {/* Pointer move handler */}
-  function handlePointerMove(
-  event: React.PointerEvent<SVGSVGElement>
-) {
-  const svg = event.currentTarget
-
-  const point = svg.createSVGPoint()
-
-  point.x = event.clientX
-  point.y = event.clientY
-
-  const matrix = svg.getScreenCTM()
-
-  if (!matrix) {
-    return
-  }
-
-  const svgPoint = point.matrixTransform(
-    matrix.inverse()
-  )
-
-  setPointerPosition({
-    x: Math.round(svgPoint.x),
-    y: Math.round(svgPoint.y),
-  })
-}
-
-  async function loadCourts() {
-    try {
-      const response = await fetch(
-        '/api/courts',
-        {
+    const controller = new AbortController()
+    async function loadCourts() {
+      setLoading(true)
+      setError('')
+      try {
+        const response = await fetch('/api/courts', {
           credentials: 'include',
-        }
-      )
-
-      if (!response.ok) {
-        setError(
-          'Could not load the courts.'
-        )
-
-        return
+          signal: controller.signal,
+        })
+        if (!response.ok)
+          throw new Error('Could not load the courts. Please try again.')
+        const data: Court[] = await response.json()
+        if (!controller.signal.aborted) setCourts(data)
+      } catch {
+        if (!controller.signal.aborted)
+          setError(
+            'We couldn’t load the courts. Check your connection and try again.',
+          )
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
       }
-
-      const data: Court[] =
-        await response.json()
-
-      setCourts(data)
-    } catch {
-      setError(
-        'Could not connect to the server.'
-      )
-    } finally {
-      setLoading(false)
     }
-  }
+    void loadCourts()
+    return () => controller.abort()
+  }, [retry])
 
-  const courtsBySlug = useMemo(() => {
-    return Object.fromEntries(
-      courts.map((court) => [
-        court.slug,
-        court,
-      ])
-    )
-  }, [courts])
-
+  const courtsBySlug = useMemo(
+    () => Object.fromEntries(courts.map((court) => [court.slug, court])),
+    [courts],
+  )
   function openCourt(court: Court) {
     navigate(`/court/${court.slug}`)
   }
-
-  /*
-      LOCKED LAYOUT
-
-      Court 2     Court 4
-      Court 1     Court 3
-  */
-
-  const court2 =
-    courtsBySlug['sdsu-arc-2']
-
-  const court4 =
-    courtsBySlug['sdsu-arc-4']
-
-  const court1 =
-    courtsBySlug['sdsu-arc-1']
-
-  const court3 =
-    courtsBySlug['sdsu-arc-3']
+  async function handleLogout() {
+    setLoggingOut(true)
+    setLogoutError('')
+    try {
+      await onLogout()
+    } catch {
+      setLogoutError('Could not log out. Please try again.')
+      setLoggingOut(false)
+    }
+  }
 
   return (
-    <main className="app">
-
-      <section className="arc-map-page">
-
-        <header className="arc-map-header">
-
+    <div className="app dashboard">
+      <header className="site-header">
+        <Brand />
+        <div className="user-area">
+          <div className="user-info">
+            <span className="user-avatar" aria-hidden="true">
+              {(user.displayName || user.username).slice(0, 1).toUpperCase()}
+            </span>
+            <div className="user-info-text">
+              <span>{user.displayName}</span>
+              <small>@{user.username}</small>
+            </div>
+          </div>
+          <button
+            className="small-button"
+            disabled={loggingOut}
+            onClick={() => void handleLogout()}
+          >
+            {loggingOut ? 'Logging out…' : 'Log out'}
+          </button>
+        </div>
+      </header>
+      <main className="arc-map-page" id="main-content">
+        <div className="arc-map-header">
           <div>
             <p className="eyebrow">
-              WHO GOT NEXT
+              <span className="eyebrow-line" /> THE GAME IS HERE
             </p>
-
-            <h1 className="arc-map-title">
-              SDSU ARC
-            </h1>
-
+            <h1 className="arc-map-title">Find your next run.</h1>
             <p className="arc-map-subtitle">
-              Select a court
+              Pick a court, find your people, and get in the game.
             </p>
           </div>
-
-          <div className="user-area">
-
-            <span>
-              @{user.username}
-            </span>
-
-            <button
-              className="small-button"
-              onClick={() => {
-                void onLogout()
-              }}
-            >
-              Log Out
-            </button>
-
-          </div>
-
-        </header>
-
-        {loading && (
-          <p>Loading courts...</p>
-        )}
-
-        {error && (
-          <p className="message">
-            {error}
+          <span className="location-tag">
+            <span className="location-pin" aria-hidden="true" /> SDSU Aztec
+            Recreation Center
+          </span>
+        </div>
+        {logoutError && (
+          <p className="message message-error" role="alert">
+            {logoutError}
           </p>
         )}
-
-        {!loading && !error && (
-
-          <div className="arc-map-container">
-
-            <svg
-              className="arc-map-svg"
-              viewBox="0 0 800 920"
-              onPointerMove={handlePointerMove}
-              role="img"
-              aria-label="Overhead floor plan of the SDSU Aztec Recreation Center basketball courts"
-            >
-
-              <defs>
-
-                {/* Hardwood pattern */}
-                <pattern
-                  id="woodFloor"
-                  width="18"
-                  height="18"
-                  patternUnits="userSpaceOnUse"
-                >
-                  <rect
-                    width="18"
-                    height="18"
-                    fill="#d7b779"
-                  />
-
-                  <line
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="18"
-                    stroke="#bd965a"
-                    strokeWidth="1"
-                  />
-
-                  <line
-                    x1="9"
-                    y1="0"
-                    x2="9"
-                    y2="18"
-                    stroke="#e2c78f"
-                    strokeWidth="0.8"
-                  />
-                </pattern>
-
-              </defs>
-
-
-              {/* ===================================
-                  MAIN GYM FLOOR
-              =================================== */}
-
-              <path
-                d="
-                  M 30 20
-                  H 770
-                  V 530
-
-                  H 580
-                  V 705
-
-                  H 725
-                  V 790
-
-                  H 580
-                  V 885
-
-                  H 390
-                  V 690
-
-                  H 115
-                  V 650
-
-                  H 115
-                  V 590
-
-                  H 215
-                  V 530
-
-                  H 30
-                  Z
-                "
-                fill="url(#woodFloor)"
-                className="building-outline"
-              />
-
-
-              {/* ===================================
-                  TOP CONTEXT AREA
-              =================================== */}
-
-              {/* divider under top rooms */}
-              
-              {/* "Top Context 1" */}
-              <line
-                x1="30"
-                y1="145"
-                x2="350"
-                y2="145"
-                className="building-wall"
-              />
-              
-              {/* "Top Context 2" */}
-              <line
-                x1="394"
-                y1="145"
-                x2="500"
-                y2="145"
-                className="building-wall"
-              />
-
-              {/* "Top Context 3" */}
-              <line
-                x1="544"
-                y1="145"
-                x2="605"
-                y2="145"
-                className="building-wall"
-              />
-
-              {/* "Top Context 4" */}
-              <line
-                x1="649"
-                y1="145"
-                x2="770"
-                y2="145"
-                className="building-wall"
-              />
-
-              {/* Misc / Faculty divider */}
-              <line
-                x1="395"
-                y1="20"
-                x2="395"
-                y2="145"
-                className="building-wall"
-              />
-
-              {/* Faculty room partition */}
-              <line
-                x1="575"
-                y1="20"
-                x2="575"
-                y2="145"
-                className="building-wall"
-              />
-
-
-              {/* ===================================
-                  FOUR BASKETBALL COURTS
-
-                  Court 2 | Court 4
-                  Court 1 | Court 3
-              =================================== */}
-
-              <BasketballCourt
-                court={court2}
-                x={70}
-                y={180}
-                width={300}
-                height={160}
-                onOpen={openCourt}
-              />
-
-              <BasketballCourt
-                court={court4}
-                x={430}
-                y={180}
-                width={300}
-                height={160}
-                onOpen={openCourt}
-              />
-
-              <BasketballCourt
-                court={court1}
-                x={70}
-                y={355}
-                width={300}
-                height={160}
-                onOpen={openCourt}
-              />
-
-              <BasketballCourt
-                court={court3}
-                x={430}
-                y={355}
-                width={300}
-                height={160}
-                onOpen={openCourt}
-              />
-
-
-              {/* ===================================
-                  RED TARPS
-              =================================== */}
-
-              {/* tarp between left/right courts */}
-              <line
-                x1="400"
-                y1="185"
-                x2="400"
-                y2="510"
-                className="tarp-line"
-              />
-
-              {/* tarp separating right-side courts */}
-              <line
-                x1="420"
-                y1="347"
-                x2="745"
-                y2="347"
-                className="tarp-line"
-              />   
-
-            {/* Pointer position display */}
-            {/*
-            <g pointerEvents="none">
-            <rect
-                x="15"
-                y="15"
-                width="125"
-                height="42"
-                rx="8"
-                fill="rgba(0, 0, 0, 0.8)"
-            />
-
-            <text
-                x="28"
-                y="42"
-                fill="white"
-                fontSize="18"
-                fontWeight="700"
-            >
-                x: {pointerPosition.x} y: {pointerPosition.y}
-            </text>
-            </g>
-            */}
-            </svg>
-
+        {loading && (
+          <div className="page-state" role="status">
+            <BasketballMark className="loading-ball" />
+            <p>Finding your courts…</p>
           </div>
         )}
-
-      </section>
-
-    </main>
+        {!loading && error && (
+          <div className="page-state" role="alert">
+            <h2>A quick timeout.</h2>
+            <p>{error}</p>
+            <button
+              className="small-button"
+              onClick={() => setRetry((value) => value + 1)}
+            >
+              Try again
+            </button>
+          </div>
+        )}
+        {!loading && !error && courts.length === 0 && (
+          <div className="page-state">
+            <h2>No courts just yet.</h2>
+            <p>Check back soon for courts at the ARC.</p>
+            <button
+              className="small-button"
+              onClick={() => setRetry((value) => value + 1)}
+            >
+              Refresh courts
+            </button>
+          </div>
+        )}
+        {!loading && !error && courts.length > 0 && (
+          <div className="discovery-layout">
+            <section className="map-panel" aria-labelledby="map-title">
+              <div className="panel-heading">
+                <h2 id="map-title">The court map</h2>
+                <span>SDSU ARC · Floor plan</span>
+              </div>
+              <div className="arc-map-container">
+                <svg
+                  className="arc-map-svg"
+                  viewBox="0 0 800 920"
+                  role="group"
+                  aria-label="Interactive floor plan of the SDSU ARC basketball courts"
+                >
+                  <defs>
+                    <pattern
+                      id="woodFloor"
+                      width="18"
+                      height="18"
+                      patternUnits="userSpaceOnUse"
+                    >
+                      <rect width="18" height="18" fill="#b99664" />
+                      <path
+                        d="M0 0v18M9 0v18"
+                        stroke="#caa575"
+                        strokeWidth=".7"
+                      />
+                    </pattern>
+                  </defs>
+                  <path
+                    d="M30 20H770V530H580V705H725V790H580V885H390V690H115V590H215V530H30Z"
+                    className="building-outline"
+                    style={{ fill: 'url(#woodFloor)' }}
+                  />
+                  <path
+                    d="M30 145h320m44 0h106m44 0h61m44 0h121M395 20v125M575 20v125"
+                    className="building-wall"
+                  />
+                  {/* Preserve the ARC layout: Court 2 / Court 4 above Court 1 / Court 3. */}
+                  <BasketballCourt
+                    court={courtsBySlug['sdsu-arc-2']}
+                    x={70}
+                    y={180}
+                    onOpen={openCourt}
+                  />
+                  <BasketballCourt
+                    court={courtsBySlug['sdsu-arc-4']}
+                    x={430}
+                    y={180}
+                    onOpen={openCourt}
+                  />
+                  <BasketballCourt
+                    court={courtsBySlug['sdsu-arc-1']}
+                    x={70}
+                    y={355}
+                    onOpen={openCourt}
+                  />
+                  <BasketballCourt
+                    court={courtsBySlug['sdsu-arc-3']}
+                    x={430}
+                    y={355}
+                    onOpen={openCourt}
+                  />
+                  <path d="M400 185v325M420 347h325" className="tarp-line" />
+                  <text x="400" y="570" className="map-room-label">
+                    SDSU ARC
+                  </text>
+                </svg>
+              </div>
+              <div className="map-caption">
+                <span>
+                  <span className="legend-swatch" /> Basketball court
+                </span>
+                <span>Select a court to see teams and the queue.</span>
+              </div>
+            </section>
+            <aside>
+              <section
+                className="court-directory"
+                aria-labelledby="directory-title"
+              >
+                <div className="panel-heading">
+                  <h2 id="directory-title">Choose your court</h2>
+                  <span>
+                    {courts.length} {courts.length === 1 ? 'court' : 'courts'}
+                  </span>
+                </div>
+                <nav className="court-links" aria-label="Basketball courts">
+                  {[...courts]
+                    .sort((a, b) =>
+                      a.name.localeCompare(b.name, undefined, {
+                        numeric: true,
+                      }),
+                    )
+                    .map((court) => (
+                      <Link
+                        key={court.id}
+                        className="court-link"
+                        to={`/court/${court.slug}`}
+                      >
+                        <span className="court-mini" aria-hidden="true" />
+                        <span>
+                          <span className="court-link-name">{court.name}</span>
+                          <span className="court-link-info">
+                            Teams &amp; waitlist
+                          </span>
+                        </span>
+                        <span className="court-link-action">View</span>
+                      </Link>
+                    ))}
+                </nav>
+                <p className="directory-note">
+                  Come with a squad or find one here. Every good run starts with
+                  calling next.
+                </p>
+              </section>
+              <section className="how-it-works" aria-labelledby="how-title">
+                <h2 id="how-title">New to the run?</h2>
+                <p>
+                  <strong>Pick your court.</strong> See who’s playing and who’s
+                  up next.
+                </p>
+                <p>
+                  <strong>Find your five.</strong> Create a team or request to
+                  join a squad.
+                </p>
+                <p>
+                  <strong>Get ready.</strong> Complete teams enter the queue for
+                  their next game.
+                </p>
+              </section>
+            </aside>
+          </div>
+        )}
+      </main>
+      <AppFooter />
+    </div>
   )
 }
-
 export default HomePage
